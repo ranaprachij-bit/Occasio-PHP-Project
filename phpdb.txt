@@ -1,0 +1,57 @@
+CREATE DATABASE occasio_db;
+
+USE occasio_db;
+
+CREATE TABLE users (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    name VARCHAR(100) NOT NULL,
+    email VARCHAR(150) NOT NULL UNIQUE,
+    password VARCHAR(255) NOT NULL,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE bookings (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    booking_id VARCHAR(30) NOT NULL UNIQUE,
+    user_id INT NOT NULL,
+    event_type VARCHAR(100) NOT NULL,
+    event_date DATE NOT NULL,
+    guests INT NOT NULL,
+    city VARCHAR(100) NOT NULL,
+    budget VARCHAR(100) NOT NULL,
+    requirements TEXT NOT NULL,
+    payment_method VARCHAR(50) DEFAULT NULL,
+    status VARCHAR(50) DEFAULT 'Payment Pending',
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+);
+
+CREATE TABLE contact_messages (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    name VARCHAR(100) NOT NULL,
+    email VARCHAR(150) NOT NULL,
+    phone VARCHAR(30) NOT NULL,
+    event_type VARCHAR(100) NOT NULL,
+    message TEXT NOT NULL,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE events (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    event_name VARCHAR(100) NOT NULL,
+    description TEXT,
+    event_date DATE,
+    location VARCHAR(150),
+    price DECIMAL(10,2) DEFAULT 0,
+    status VARCHAR(50) DEFAULT 'Active',
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+INSERT INTO events
+(event_name, description, event_date, location, price, status)
+VALUES
+('Wedding Event', 'Complete wedding planning and decoration', '2026-09-15', 'Ahmedabad', 50000, 'Active'),
+('Birthday Party', 'Professional birthday event management', '2026-09-20', 'Surat', 15000, 'Active'),
+('Corporate Event', 'Corporate conference and event management', '2026-10-05', 'Mumbai', 35000, 'Active'),
+('Engagement', 'Elegant engagement event planning', '2026-10-15', 'Vadodara', 25000, 'Active'),
+('Concert', 'Large scale concert event management', '2026-11-01', 'Ahmedabad', 75000, 'Active');

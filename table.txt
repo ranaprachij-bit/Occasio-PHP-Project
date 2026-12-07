@@ -1,0 +1,139 @@
+<?php
+session_start();
+
+$servername = "localhost";
+$username   = "root";
+$password   = "";
+$dbname     = "occasio_db";
+
+
+$conn = new mysqli($servername, $username, $password);
+
+if ($conn->connect_error) {
+    die("Database connection failed: " . $conn->connect_error);
+}
+
+$CREATE_DB = "CREATE DATABASE IF NOT EXISTS $dbname";
+$conn->query($CREATE_DB);
+
+
+$conn->select_db($dbname);
+$conn->set_charset("utf8mb4");
+
+// 1. Users Table
+$CREATE_USERS_TABLE = "CREATE TABLE IF NOT EXISTS users (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    name VARCHAR(100) NOT NULL,
+    email VARCHAR(150) NOT NULL UNIQUE,
+    password VARCHAR(255) NOT NULL,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+)";
+
+// 2. Events Table
+$CREATE_EVENTS_TABLE = "CREATE TABLE IF NOT EXISTS events (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    name VARCHAR(100) NOT NULL,
+    description TEXT NOT NULL,
+    price DECIMAL(12,2) NOT NULL DEFAULT 0,
+    status VARCHAR(20) NOT NULL DEFAULT 'Active',
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+)";
+
+// 3. Bookings Table
+$CREATE_BOOKINGS_TABLE = "CREATE TABLE IF NOT EXISTS bookings (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    booking_id VARCHAR(30) NOT NULL UNIQUE,
+    user_id INT NOT NULL,
+    event_type VARCHAR(100) NOT NULL,
+    event_date DATE NOT NULL,
+    guests INT NOT NULL,
+    city VARCHAR(100) NOT NULL,
+    budget VARCHAR(100) NOT NULL,
+    requirements TEXT NOT NULL,
+    payment_method VARCHAR(50) DEFAULT NULL,
+    status VARCHAR(50) DEFAULT 'Payment Pending',
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+)";
+
+// 4. Contact Messages Table
+$CREATE_CONTACT_MESSAGES_TABLE = "CREATE TABLE IF NOT EXISTS contact_messages (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    name VARCHAR(100) NOT NULL,
+    email VARCHAR(150) NOT NULL,
+    phone VARCHAR(30) NOT NULL,
+    event_type VARCHAR(100) NOT NULL,
+    message TEXT NOT NULL,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+)";
+
+// 5. Feedback Table
+$CREATE_FEEDBACK_TABLE = "CREATE TABLE IF NOT EXISTS feedback (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    user_id INT NULL,
+    rating INT CHECK (rating BETWEEN 1 AND 5),
+    comments TEXT NOT NULL,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE SET NULL
+)";
+
+// 6. Cart Table
+$CREATE_CART_TABLE = "CREATE TABLE IF NOT EXISTS cart (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    user_id INT NOT NULL,
+    event_id INT NOT NULL,
+    quantity INT DEFAULT 1,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,
+    FOREIGN KEY (event_id) REFERENCES events(id) ON DELETE CASCADE
+)";
+
+// 7. Payments Table
+$CREATE_PAYMENTS_TABLE = "CREATE TABLE IF NOT EXISTS payments (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    booking_id VARCHAR(30) NOT NULL,
+    amount DECIMAL(12,2) NOT NULL,
+    payment_method VARCHAR(50) NOT NULL,
+    payment_status VARCHAR(50) DEFAULT 'Success',
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+)";
+
+// Execute Table Queries
+$conn->query($CREATE_USERS_TABLE);
+$conn->query($CREATE_EVENTS_TABLE);
+$conn->query($CREATE_BOOKINGS_TABLE);
+$conn->query($CREATE_CONTACT_MESSAGES_TABLE);
+$conn->query($CREATE_FEEDBACK_TABLE);
+$conn->query($CREATE_CART_TABLE);
+$conn->query($CREATE_PAYMENTS_TABLE);
+
+// -------------------------------------------------------------
+// DEFAULT DATA INSERTION (EVENTS)
+// -------------------------------------------------------------
+$INSERT_EVENTS = "INSERT INTO events (name, description, price, status)
+SELECT 'Birthday Parties', 'Themed decor, cakes, entertainment and memorable celebrations.', 50000, 'Active'
+WHERE NOT EXISTS (SELECT 1 FROM events WHERE name='Birthday Parties');
+
+INSERT INTO events (name, description, price, status)
+SELECT 'Weddings', 'Complete wedding planning, decor, catering and coordination.', 150000, 'Active'
+WHERE NOT EXISTS (SELECT 1 FROM events WHERE name='Weddings');
+
+INSERT INTO events (name, description, price, status)
+SELECT 'Concerts', 'Artists, stage production, lighting, sound and audience experience.', 200000, 'Active'
+WHERE NOT EXISTS (SELECT 1 FROM events WHERE name='Concerts');
+
+INSERT INTO events (name, description, price, status)
+SELECT 'Conferences', 'Professional conferences and business events.', 100000, 'Active'
+WHERE NOT EXISTS (SELECT 1 FROM events WHERE name='Conferences');
+
+INSERT INTO events (name, description, price, status)
+SELECT 'Engagements', 'Elegant engagement celebrations designed around your story.', 75000, 'Active'
+WHERE NOT EXISTS (SELECT 1 FROM events WHERE name='Engagements');
+
+INSERT INTO events (name, description, price, status)
+SELECT 'Corporate Events', 'Brand launches, team events and corporate celebrations.', 125000, 'Active'
+WHERE NOT EXISTS (SELECT 1 FROM events WHERE name='Corporate Events');";
+
+$conn->multi_query($INSERT_EVENTS);
+
+?>
